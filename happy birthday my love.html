@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Happy Birthday✨</title>
+        <style>
+            :root{
+                --bg:#000;
+                --text:#fff;
+                --accent:#ffd700; /* gold */
+            }
+            html,body{
+                margin:0;
+                height:100%;
+                background: #000;
+                color:var(--text);
+                font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell;
+                overflow:hidden;
+            }
+
+            #fireworks { position: fixed; inset:0; z-index: 1; overflow:hidden; }
+            #balloons { position: fixed; inset:0; pointer-events: none; z-index: 2; overflow:hidden; }
+            #confetti { position: fixed; inset:0; pointer-events: none; z-index:2; overflow:hidden; }
+            main     { position:relative; z-index:3; min-height: 100vh; display: grid; place-items:center; text-align: center; padding: 24px;}
+                
+            h1{
+                margin:0 0 10px;
+                font-size: clamp(32px, 7vw, 82px);
+                color: var(--accent);
+                text-shadow: 0 0 12px rgba(255,255,255,6);
+                animation: floaty 4.5s ease-in-out infinite;
+            }
+            @keyframes floaty {0%, 100%{ transform:translateY(0)} 50%{ transform: translateY(-6PX)}}
+
+            p#special{
+                margin: 0 auto 18px;
+                max-width: 800px;
+                font-size: clamp(16px, 2.9vw, 24px);
+                line-height: 1.6;
+                opacity: .95;
+                color: var(--text);
+            }
+
+            button{
+                border:1px solid rgba(255,215,0,.6);
+                background: rgba(255,215,0,.15);
+                color: var(--accent);
+                padding: 10px 14px;
+                font-size: 15px;
+                border-radius: 10px;
+                cursor: pointer;
+            }
+            button:hover{ background: rgba(255,215,0,.25); }
+
+            #starter{
+                position: fixed; inset: 0; display: grid; place-items: center;
+                background: rgba(0,0,0,0.95);
+                z-index: 999;
+            }
+
+            #starter .card{
+                text-align: center;
+                padding: 26px 22px;
+                border-radius: 16px;
+                border: 1px solid rgba(255,215,0,.4);
+                background: rgba(255,215,0,.05);
+                color: var(--accent);
+            }
+
+            /* Balloons */
+            .balloon{
+                position: absolute; bottom: -20vh;
+                width: clamp(28px, 6vw, 60px); height: clamp(38px, 9vw, 90px);
+                border-radius: 50% 50% 45% 45%;
+                opacity: .9;
+            }
+            .balloon::after{
+                content: "";
+                position: absolute; bottom:-30px; left:50%;
+                width: 2px; height: 120px; background: rgba(255,255,255,.4);
+                transform: translateX(-50%);
+            }
+            @keyframes rise {
+                0% { transform: translateY(0) translateX(0) rotate(0deg);}
+                100% { transform: translateY(-120vh) translateX(calc(var(--drift)*2)) rotate(-2deg); }
+            }
+
+            /* Confetti */
+            .confetti{
+                position:absolute; top: -10px;
+                width: 8px; height: 14px;
+                opacity: 0.9;
+                transform-origin: left top;
+                animation: fall linear forwards;
+            }
+            @keyframes fall {
+                to { transform: translateY(110vh) rotate(360deg); }
+            }
+            </style>
+            </head>
+            <body>
+
+                <canvas id="fireworks"></canvas>
+                <div id="balloons"></div>
+                <div id="confetti"></div>
+
+                <main>
+                    <div>
+                        <h1>Happy birthday my love!🎊</h1>
+                        <p id="special">May your special day sparkle with joy, golden moments, and endless love. May God continue to bless you as you age. I love you so much Mbuksie ka Dede!🥳💓 Here's to another trip around the sun🥂</p>
+                        <button id="boom">🎆 Fireworks</button>
+                    </div>
+                </main>
+
+                <div id="starter">
+                    <div class="card">
+                        <h2>✨ Tap to Start the Celebration ✨</h2>
+                        <button id="startBtn">Start</button>
+                    </di>
+                    </div>
+
+        <script>
+            /* ===== Balloons ===== */
+            const balloonColors = ["#ffd700","#ffffff"]; //gold + white
+            const balloonStage = document.getElementById("balloons");
+
+            function spawnBalloon(){
+                const b = document.createElement("div");
+                b.className = "balloon";
+                const color = balloonColors[Math,floor(Math.random()*balloonColors.length)];
+                b.style.background = 'radial-gradient(circle at 35% 35%, rgba(255,255,255,.65), ${color})';
+                b.style.left = Math.floor(Math.random()*100) + "vw";
+                b.style.setProperty("--drift", (Math.random()* 30-15)+ "vw");
+                const dur = 12 + Math.random() *8;
+                b.style.animation = 'rise ${dur}s linear forwards';
+                balloonStage.appendChild(b);
+                setTimeout(()=> b.remove(), (dur + 0.2) * 1000);
+            }
+            setInterval(()=> spawnBalloon(), 1600);
+
+            /* ===== Fireworks ===== */
+            const canvas = document.getElementById("fireworks");
+            const ctx = canvas.getContext("2d");
+            let W=0,H=0,DPR=window.devicePixelRatio||1;
+            function resize(){ W=innerWidth*DPR; H=innerHeight*DPR; canvas.width=W; canvas.height=H; }
+            resize(); addEventListener("resize", resize);
+
+        const sparks=[];
+        function rand(min,max){ return Math.random()*(max-min)+min }
+        function explode(x,y){
+            const count=Math.floor(rand(60,100));
+            for(let i=0;i<count;i++){
+                const angle=(i/count)*Math.PI*2;
+                const speed=rand(2,5);
+                const vx=Math.sin(angle)*speed;
+                const vy=Math.cos(angle)*speed;
+                const color = Math.random()<0.5 ? "rgba(255,215,0" : "rgba(255,255,255,";
+                sparks.push({x,y,vx,vy,alpha:1,color});
+            }
+        }
+        function fireworkBurst(){ explode(rand(W*0.2,W*0.8), rand(H*0.2,H*0.5));}
+        function loop(){
+            requestAnimationFrame(loop);
+            ctx.fillStyle="rgba(0,0,0,0.3)"; ctx.fillRect(0,0,W,H);
+            for(let i=sparks.length-1;i>=0;i--){
+                const s=sparks[i]; s.x+=s.vx; s.y+=s.vy; s.vy+=0.05;
+                s.alpha-=0.01; if(s.alpha<=0){ sparks.splice(i,1); continue;}
+                ctx.beginPath(); ctx.arc(s.x,s.y,2,0,Math.PI*2);
+                ctx.fillStyle=s.color+s.alpha+")"; ctx.fill();
+            }
+        }
+        loop();
+
+
+        /* ===== Confetti ===== */
+        const confettiStage=document.getElementById("confetti");
+        function spawnConfetti(){
+            const c=document.createElement("div");
+            c.className="confetti";
+            const colors=["#ffd700", "#ffffff"];
+            c.style.background=colors[Math.floor(Math.random()*colors.length)];
+            c.style.left=Math.floor(Math.random()*100)+"vw";
+            c.style.animationDuration=(3+Math.random()*3)+"s";
+            confettiStage.appendChild(c);
+            setTimeout(()=>c.remove(),4000);
+        }
+        setInterval(()=>spawnConfetti(),150);
+
+        /* ===== Start button ===== */
+        document.getElementById("startBtn").onclick=()=>{
+            document.getElementById("starter").style.display="none";
+            fireworkBurst(); setInterval(()=>fireworkBurst(),2000);
+        };
+        document.getElementById("boom").onclick=()=> fireworkBurst();
+        </script>
+        </body>
+        </html>
+
+
+            
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html>
